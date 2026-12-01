@@ -1,5 +1,4 @@
 # Transformer stock-return benchmark
-
 The primary model is a patch Transformer whose inputs are principal components of seven daily market features. The full-feature Transformer uses the same encoder and training settings and measures the effect of PCA. The project also runs zero return, per-ticker historical mean, ridge regression, histogram gradient boosting, and a frozen Chronos-Bolt-small benchmark. Chronos uses the median forecast from a univariate history of the same open-to-close return it predicts.
 
 ## Data and compute
