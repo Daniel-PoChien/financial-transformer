@@ -1,0 +1,8 @@
+Model,Inputs,MAE (bps),Diff. vs all 7,95% CI,Significant,Seed s.d.
+Transformer,All 7,82.203,--,--,--,0.247
+Transformer,PCA (4),82.256,+0.052,"[-0.170, +0.309]",no,0.058
+Transformer,Returns (3),81.951,-0.252,"[-0.414, -0.056]",yes,0.059
+Ridge,All 7,82.121,--,--,--,--
+Ridge,Returns (3),82.163,+0.042,"[-0.051, +0.166]",no,--
+HGB,All 7,82.201,--,--,--,--
+HGB,Returns (3),82.115,-0.086,"[-0.234, +0.068]",no,--

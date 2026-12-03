@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Chronological splits. Labels whose target date crosses a boundary are dropped; Transformer training windows need 59 prior sessions.}
+\label{tab:table6_splits}
+\begin{tabular}{lllrr}
+\toprule
+Split & Signal dates & Purpose & Tabular rows & Transformer windows \\
+\midrule
+Train & 2015-02-02 to 2021-12-30 & Fit models and preprocessing & 19,162 & 18,513 \\
+Validation & 2022-01-03 to 2023-12-28 & Early stopping, tuning & 5,500 & 5,500 \\
+Test & 2024-01-02 to 2025-12-30 & Final evaluation & 5,511 & 5,511 \\
+\bottomrule
+\end{tabular}
+\end{table}

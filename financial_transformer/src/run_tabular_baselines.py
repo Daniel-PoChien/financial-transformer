@@ -17,6 +17,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 FEATURES = ["return_1", "return_5", "return_20", "ma_5_ratio", "ma_20_ratio", "volatility_20", "volume_change"]
+# The returns-only ablation keeps the same rows (make_features drops on all FEATURES) and only narrows the inputs.
+FEATURE_SETS = {"all": FEATURES, "returns": ["return_1", "return_5", "return_20"]}
 
 
 def make_features(data: pd.DataFrame) -> pd.DataFrame:
@@ -61,15 +63,30 @@ def score(actual: pd.Series, predicted: np.ndarray) -> dict[str, float]:
     }
 
 
-def predictions_for_model(name: str, model: object, train: pd.DataFrame, test: pd.DataFrame) -> pd.DataFrame:
+def build_models(features: list[str] = FEATURES) -> dict[str, Pipeline]:
+    numeric = Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
+    ridge = Pipeline([
+        ("features", ColumnTransformer([("numeric", numeric, features), ("ticker", OneHotEncoder(handle_unknown="ignore"), ["ticker"])])),
+        ("model", Ridge(alpha=10.0)),
+    ])
+    boosted = Pipeline([
+        ("features", ColumnTransformer([("numeric", SimpleImputer(strategy="median"), features), ("ticker", OneHotEncoder(handle_unknown="ignore", sparse_output=False), ["ticker"])])),
+        ("model", HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, l2_regularization=1.0, random_state=7)),
+    ])
+    return {"ridge": ridge, "hist_gradient_boosting": boosted}
+
+
+def predictions_for_model(
+    name: str, model: object, train: pd.DataFrame, test: pd.DataFrame, features: list[str] = FEATURES,
+) -> pd.DataFrame:
     if name == "historical_mean":
         means = train.groupby("ticker")["target"].mean()
         predicted = test["ticker"].map(means).fillna(train["target"].mean()).to_numpy()
     elif name == "zero_return":
         predicted = np.zeros(len(test))
     else:
-        model.fit(train[FEATURES + ["ticker"]], train["target"])
-        predicted = model.predict(test[FEATURES + ["ticker"]])
+        model.fit(train[features + ["ticker"]], train["target"])
+        predicted = model.predict(test[features + ["ticker"]])
     output = test[["date", "ticker", "target"]].copy()
     output["model"] = name
     output["prediction"] = predicted
@@ -80,6 +97,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", type=Path, default=Path("financial_transformer/data/ohlcv.csv"))
     parser.add_argument("--output", type=Path, default=Path("financial_transformer/results/tabular_predictions.csv"))
+    parser.add_argument("--feature-set", default="all", choices=sorted(FEATURE_SETS),
+                        help="'returns' fits only ridge and boosting on lagged returns, named with a _returns suffix")
     args = parser.parse_args()
     data = pd.read_csv(args.data, parse_dates=["date"])
     featured = make_features(data)
@@ -88,22 +107,22 @@ def main() -> None:
     if train.empty or test.empty:
         raise ValueError("Expected non-empty train and test partitions")
 
-    numeric = Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
-    ridge = Pipeline([
-        ("features", ColumnTransformer([("numeric", numeric, FEATURES), ("ticker", OneHotEncoder(handle_unknown="ignore"), ["ticker"])])),
-        ("model", Ridge(alpha=10.0)),
-    ])
-    boosted = Pipeline([
-        ("features", ColumnTransformer([("numeric", SimpleImputer(strategy="median"), FEATURES), ("ticker", OneHotEncoder(handle_unknown="ignore", sparse_output=False), ["ticker"])])),
-        ("model", HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, l2_regularization=1.0, random_state=7)),
-    ])
-    models = {"zero_return": None, "historical_mean": None, "ridge": ridge, "hist_gradient_boosting": boosted}
-    predictions = [predictions_for_model(name, model, train, test) for name, model in models.items()]
+    features = FEATURE_SETS[args.feature_set]
+    fitted = build_models(features)
+    if args.feature_set == "all":
+        models = {"zero_return": None, "historical_mean": None, **fitted}
+    else:
+        # Zero and historical-mean forecasts ignore features, so the ablation omits these duplicates.
+        models = {f"{name}_{args.feature_set}": model for name, model in fitted.items()}
+    predictions = [predictions_for_model(name, model, train, test, features) for name, model in models.items()]
     result = pd.concat(predictions, ignore_index=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(args.output, index=False)
     scores = result.groupby("model").apply(lambda frame: pd.Series(score(frame["target"], frame["prediction"])), include_groups=False)
-    scores.to_csv(args.output.with_name("tabular_metrics.csv"))
+    # tabular_predictions.csv -> tabular_metrics.csv; tabular_returns_predictions.csv -> tabular_returns_metrics.csv
+    stem = args.output.stem
+    metrics_name = stem.replace("predictions", "metrics") if "predictions" in stem else f"{stem}_metrics"
+    scores.to_csv(args.output.with_name(metrics_name + ".csv"))
     print(scores.round(6).to_string())
 
 

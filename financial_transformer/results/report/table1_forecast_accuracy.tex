@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Holdout forecast accuracy (2024-2025 test split; 5,511 matched forecasts per model). Transformer rows average three seeds. Directional accuracy uses three sign classes, so the zero forecast is correct only on zero returns. Spearman is the mean per asset-year rank correlation (undefined for constant forecasts). Last column: assets (of 11) with lower MAE than the historical mean.}
+\label{tab:table1_forecast_accuracy}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & MAE (bps) & RMSE (bps) & Dir. acc. (\%) & Spearman & Beats hist. mean \\
+\midrule
+Returns-only Transformer & \textbf{81.95} & 116.89 & 51.1 & +0.019 & 6/11 \\
+Historical mean & 81.98 & 116.92 & 51.8 & undef. & -- \\
+Zero return & 82.04 & 116.95 & 0.3 & undef. & 3/11 \\
+HGB (returns only) & 82.11 & 117.30 & 52.0 & +0.001 & 4/11 \\
+Ridge & 82.12 & 116.83 & 50.9 & +0.016 & 4/11 \\
+Ridge (returns only) & 82.16 & 116.89 & 50.4 & +0.005 & 3/11 \\
+HGB & 82.20 & 117.15 & 51.5 & $-$0.005 & 5/11 \\
+Full-feature Transformer & 82.20 & 117.16 & 50.5 & $-$0.006 & 3/11 \\
+PCA Transformer & 82.26 & 117.16 & 49.9 & $-$0.006 & 1/11 \\
+Chronos-Bolt-small & 84.67 & 121.39 & 49.7 & $-$0.029 & 0/11 \\
+\bottomrule
+\end{tabular}
+\end{table}

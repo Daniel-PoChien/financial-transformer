@@ -1,0 +1,96 @@
+{
+  "model": "patch_transformer",
+  "tag": null,
+  "seed": 17,
+  "device": "mps",
+  "validation_only": false,
+  "torch": "2.6.0",
+  "pandas": "2.3.0",
+  "numpy": "1.26.4",
+  "data_sha256": "c6a803f7ae95a95b8466ea414e35a4cba17f4a719136f6e1bb1fa77fcf153581",
+  "context": 60,
+  "patch": 5,
+  "feature_set": "all",
+  "features": [
+    "return_1",
+    "return_5",
+    "return_20",
+    "ma_5_ratio",
+    "ma_20_ratio",
+    "volatility_20",
+    "volume_change"
+  ],
+  "scaler_mean": [
+    0.0005735235172323883,
+    0.0028077501337975264,
+    0.010813986882567406,
+    0.001177493715658784,
+    0.005498793441802263,
+    0.013058045879006386,
+    -0.0006320884567685425
+  ],
+  "scaler_std": [
+    0.015390202403068542,
+    0.031823188066482544,
+    0.06328056752681732,
+    0.01588261127471924,
+    0.03480667248368263,
+    0.008337728679180145,
+    0.3365633487701416
+  ],
+  "pca": null,
+  "batch_size": 128,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "dropout": 0.1,
+  "embedding_dim": 32,
+  "encoder_layers": 1,
+  "attention_heads": 4,
+  "parameters": 10177,
+  "train_samples": 18513,
+  "validation_samples": 5500,
+  "test_samples": 5511,
+  "best_epoch": 1,
+  "epochs_run": 6,
+  "max_epochs": 30,
+  "validation_mse_epoch0": 0.00020699504685835405,
+  "validation_mse": 0.00017379138655229047,
+  "history": [
+    {
+      "epoch": 0,
+      "train_mse": null,
+      "validation_mse": 0.00020699504685835405
+    },
+    {
+      "epoch": 1,
+      "train_mse": 0.0001456696089067574,
+      "validation_mse": 0.00017379138655229047
+    },
+    {
+      "epoch": 2,
+      "train_mse": 0.00013930675196105463,
+      "validation_mse": 0.00017405747750022193
+    },
+    {
+      "epoch": 3,
+      "train_mse": 0.0001381954095219765,
+      "validation_mse": 0.00017429097726995296
+    },
+    {
+      "epoch": 4,
+      "train_mse": 0.00013765407496678839,
+      "validation_mse": 0.0001741850430575284
+    },
+    {
+      "epoch": 5,
+      "train_mse": 0.00013722467783468053,
+      "validation_mse": 0.00017460617994828658
+    },
+    {
+      "epoch": 6,
+      "train_mse": 0.0001371090229240273,
+      "validation_mse": 0.00017458807872425426
+    }
+  ],
+  "seconds": 10.25
+}

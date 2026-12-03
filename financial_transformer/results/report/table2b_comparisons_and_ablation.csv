@@ -1,0 +1,11 @@
+Comparison,Model,Reference,MAE diff. (bps),95% CI,Sig.
+Simple baselines,Returns-only TF,Historical mean,-0.027,"[-0.250, +0.198]",no
+,Returns-only TF,Zero return,-0.086,"[-0.302, +0.123]",no
+,PCA TF,Historical mean,+0.277,"[+0.005, +0.547]",yes
+,Full-feature TF,Historical mean,+0.225,"[-0.036, +0.449]",no
+Input ablation,PCA TF,Full-feature TF,+0.052,"[-0.170, +0.309]",no
+,Returns-only TF,Full-feature TF,-0.252,"[-0.414, -0.056]",yes
+,Ridge (returns),Ridge,+0.042,"[-0.051, +0.166]",no
+,HGB (returns),HGB,-0.086,"[-0.234, +0.068]",no
+Foundation model,PCA TF,Chronos-Bolt-small,-2.413,"[-3.583, -1.521]",yes
+,Returns-only TF,Chronos-Bolt-small,-2.718,"[-3.940, -1.751]",yes

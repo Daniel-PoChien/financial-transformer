@@ -1,0 +1,7 @@
+Model,Reference,MAE diff. (bps),95% CI,Significant
+Returns-only Transformer,Historical mean,-0.027,"[-0.250, +0.198]",no
+Returns-only Transformer,Zero return,-0.086,"[-0.302, +0.123]",no
+PCA Transformer,Historical mean,+0.277,"[+0.005, +0.547]",yes
+PCA Transformer,Zero return,+0.218,"[-0.009, +0.448]",no
+Full-feature Transformer,Historical mean,+0.225,"[-0.036, +0.449]",no
+PCA Transformer,Chronos-Bolt-small,-2.413,"[-3.583, -1.521]",yes

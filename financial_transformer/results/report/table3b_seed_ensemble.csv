@@ -1,0 +1,4 @@
+Model,Seed 7,Seed 17,Seed 27,Seed mean,Ensemble,Ensemble - mean
+Full-feature Transformer,82.365,82.859,82.609,82.611,82.203,-0.407
+PCA Transformer,82.297,82.365,82.412,82.358,82.256,-0.102
+Returns-only Transformer,82.028,82.024,82.128,82.060,81.951,-0.109

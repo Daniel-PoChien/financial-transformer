@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Experimental settings of the selected Transformer configuration and tabular baselines.}
+\label{tab:table7_settings}
+\begin{tabular}{ll}
+\toprule
+Setting & Value \\
+\midrule
+Context / patch length & 60 sessions / 5 sessions \\
+Embedding dim / layers / heads & 32 / 1 / 4 \\
+Dropout & 0.1 \\
+Optimizer & AdamW, lr 0.0001, weight decay 0.0001 \\
+Batch size & 128 \\
+Epochs & max 30, early stopping patience 5 on validation MSE \\
+Gradient clipping & global norm 1.0 \\
+Loss & MSE on returns scaled to percentage points \\
+Seeds & 7, 17, 27 (forecasts averaged) \\
+Parameters (Full-feature Transformer) & 10,177 \\
+Parameters (PCA Transformer) & 9,697 \\
+Parameters (Returns-only Transformer) & 9,537 \\
+Best epoch by seed (Full-feature Transformer) & 5, 1, 2 \\
+Best epoch by seed (PCA Transformer) & 9, 11, 10 \\
+Best epoch by seed (Returns-only Transformer) & 4, 7, 4 \\
+Hardware / software & MPS, PyTorch 2.6.0 \\
+Ridge & alpha 10, standardized features + one-hot ticker \\
+HGB & 200 iterations, lr 0.05, 15 leaves, L2 1.0, seed 7 \\
+\bottomrule
+\end{tabular}
+\end{table}

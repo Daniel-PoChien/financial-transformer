@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Research backtest over 501 sessions (2024-2025): long top-3 / short bottom-3 of ten stocks, next-open entry and same-day close exit, 10 bps per side (20 bps per day at 200\% turnover). Gross is the mean daily return before costs. Excludes borrow fees and slippage.}
+\label{tab:table4_backtest}
+\begin{tabular}{lrrrrrr}
+\toprule
+Strategy & Gross (bps/day) & Ann. return (\%) & Ann. vol. (\%) & Sharpe & Max DD (\%) & Cum. net (\%) \\
+\midrule
+Returns-only Transformer & +0.99 & $-$38.3 & 7.5 & $-$6.39 & $-$62.0 & $-$61.7 \\
+PCA Transformer & $-$0.37 & $-$40.4 & 7.6 & $-$6.73 & $-$64.2 & $-$64.2 \\
+Full-feature Transformer & $-$0.61 & $-$40.7 & 7.7 & $-$6.75 & $-$65.3 & $-$64.6 \\
+HGB & $-$0.13 & $-$40.0 & 7.4 & $-$6.86 & $-$64.0 & $-$63.8 \\
+Chronos-Bolt-small & +0.41 & $-$39.2 & 7.7 & $-$6.44 & $-$62.8 & $-$62.8 \\
+Equal-weight long-only & +6.87 & $-$28.6 & 11.0 & $-$3.00 & $-$48.8 & $-$48.8 \\
+Cash & +0.00 & 0.0 & 0.0 & -- & 0.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

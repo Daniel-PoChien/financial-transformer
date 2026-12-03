@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Seed ensembling: single-seed holdout MAE (bps) against the three-seed average forecast.}
+\label{tab:table3b_seed_ensemble}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Seed 7 & Seed 17 & Seed 27 & Seed mean & Ensemble & Ensemble - mean \\
+\midrule
+Full-feature Transformer & 82.365 & 82.859 & 82.609 & 82.611 & 82.203 & $-$0.407 \\
+PCA Transformer & 82.297 & 82.365 & 82.412 & 82.358 & 82.256 & $-$0.102 \\
+Returns-only Transformer & 82.028 & 82.024 & 82.128 & 82.060 & 81.951 & $-$0.109 \\
+\bottomrule
+\end{tabular}
+\end{table}

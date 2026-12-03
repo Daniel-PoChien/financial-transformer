@@ -28,18 +28,25 @@ def load_predictions(path: Path, expected: pd.DataFrame) -> pd.DataFrame:
     return frame
 
 
-def paired_mae_intervals(frame: pd.DataFrame) -> pd.DataFrame:
+def paired_mae_intervals(frame: pd.DataFrame, subjects: list[str] | tuple[str, ...] = ("pca_transformer",)) -> pd.DataFrame:
+    """Block-bootstrap intervals for MAE(subject) - MAE(reference); all pairs share one resample draw."""
     daily = frame.assign(error=(frame["target"] - frame["prediction"]).abs())
     daily = daily.groupby(["date", "model"])["error"].mean().unstack()
     block = 20
     rng = np.random.default_rng(7)
     starts = rng.integers(0, len(daily) - block + 1, size=(5000, int(np.ceil(len(daily) / block))))
     sample = (starts[:, :, None] + np.arange(block)).reshape(5000, -1)[:, :len(daily)]
-    rows = []
-    for reference in daily.columns.drop("pca_transformer"):
-        diff = (daily["pca_transformer"] - daily[reference]).to_numpy()
-        lower, upper = np.quantile(diff[sample].mean(axis=1), [0.025, 0.975])
-        rows.append({"reference": reference, "mae_difference": diff.mean(), "ci_low": lower, "ci_high": upper})
+    rows, done = [], set()
+    for subject in subjects:
+        if subject not in daily.columns:
+            raise ValueError(f"Paired-interval subject {subject} has no predictions")
+        for reference in daily.columns.drop(subject):
+            if frozenset((subject, reference)) in done:
+                continue
+            done.add(frozenset((subject, reference)))
+            diff = (daily[subject] - daily[reference]).to_numpy()
+            lower, upper = np.quantile(diff[sample].mean(axis=1), [0.025, 0.975])
+            rows.append({"model": subject, "reference": reference, "mae_difference": diff.mean(), "ci_low": lower, "ci_high": upper})
     return pd.DataFrame(rows)
 
 
@@ -58,6 +65,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", type=Path, default=Path("financial_transformer/results/matched"))
     parser.add_argument("--prices", type=Path, default=Path("financial_transformer/data/ohlcv.csv"))
+    parser.add_argument("--models", nargs="+", default=["patch_transformer", "pca_transformer"],
+                        help="Neural models read as <results>/<model>_<seed>.csv and averaged over seeds")
+    parser.add_argument("--seeds", nargs="+", type=int, default=[7, 17, 27])
+    parser.add_argument("--tabular", nargs="+", type=Path, default=None,
+                        help="Tabular prediction files (default: <results>/tabular_predictions.csv)")
+    parser.add_argument("--chronos", type=Path, default=None,
+                        help="Chronos predictions (default: <results>/chronos_bolt_predictions.csv, if present)")
+    parser.add_argument("--paired-subjects", nargs="+", default=["pca_transformer"],
+                        help="Models whose MAE is compared against every other model with bootstrap intervals")
     args = parser.parse_args()
     prices = pd.read_csv(args.prices, parse_dates=["date"])
     if prices.duplicated(KEY).any():
@@ -67,11 +83,12 @@ def main() -> None:
     featured = make_features(prices)
     expected = featured.loc[split_masks(featured)[2]].set_index(KEY).sort_index()
 
-    frames = [load_predictions(args.results / "tabular_predictions.csv", expected)]
+    tabular = args.tabular or [args.results / "tabular_predictions.csv"]
+    frames = [load_predictions(path, expected) for path in tabular]
     seed_metrics = []
-    for model in ("patch_transformer", "pca_transformer"):
+    for model in args.models:
         runs = []
-        for seed in (7, 17, 27):
+        for seed in args.seeds:
             run = load_predictions(args.results / f"{model}_{seed}.csv", expected)
             if set(run["model"]) != {model}:
                 raise ValueError(f"Unexpected model in {model}_{seed}.csv")
@@ -81,9 +98,10 @@ def main() -> None:
         ensemble = pd.concat(runs).groupby(KEY + ["model"], as_index=False)[["target", "prediction"]].mean()
         frames.append(ensemble)
 
-    chronos = args.results / "chronos_bolt_predictions.csv"
-    if chronos.exists():
-        frames.append(load_predictions(chronos, expected))
+    if args.chronos is not None:
+        frames.append(load_predictions(args.chronos, expected))
+    elif (args.results / "chronos_bolt_predictions.csv").exists():
+        frames.append(load_predictions(args.results / "chronos_bolt_predictions.csv", expected))
     matched = pd.concat(frames, ignore_index=True)
     if matched.duplicated(KEY + ["model"]).any():
         raise ValueError("Duplicate matched predictions")
@@ -92,7 +110,7 @@ def main() -> None:
     metrics.to_csv(args.results / "forecast_metrics.csv", index=False)
     by_asset = forecast_metrics(matched.assign(year=matched["date"].dt.year), ["model", "year", "ticker"])
     by_asset.to_csv(args.results / "forecast_by_asset_year.csv", index=False)
-    paired_mae_intervals(matched).to_csv(args.results / "paired_mae_intervals.csv", index=False)
+    paired_mae_intervals(matched, args.paired_subjects).to_csv(args.results / "paired_mae_intervals.csv", index=False)
     pd.DataFrame(seed_metrics).to_csv(args.results / "seed_metrics.csv", index=False)
 
     returns = backtest(matched, prices, 10, include_benchmarks=True, require_full_coverage=True)
